@@ -1,0 +1,18 @@
+# EnergyPlus's own Python API ships inside the EnergyPlus install dir
+# (e.g. C:\EnergyPlusV24-x-x\ or /usr/local/EnergyPlus-24-x-x/).
+# Add that folder to PYTHONPATH rather than pip-installing pyenergyplus.
+
+# LLM / agent
+ollama>=0.3.0          # local OSS LLM runner (Llama 3 / Mistral / Qwen)
+mcp>=1.0.0              # Model Context Protocol server/client SDK
+pydantic>=2.7
+
+# Data / dashboard
+pandas>=2.2
+plotly>=5.22
+streamlit>=1.37
+matplotlib>=3.9
+
+# Utilities
+python-dotenv>=1.0
+loguru>=0.7

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+data/baseline_run/*
+data/ai_run/*
+!data/baseline_run/.gitkeep
+!data/ai_run/.gitkeep
+*.audit
+*.bnd
+*.eio
+*.end
+*.mtr
+*.rdd
+*.shd
+*.mdd

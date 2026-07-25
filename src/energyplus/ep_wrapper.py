@@ -33,29 +33,16 @@ from __future__ import annotations
 import queue
 import threading
 import time
-from dataclasses import dataclass, field
 from typing import Optional
 
 from pyenergyplus.api import EnergyPlusAPI
 
-
-@dataclass
-class SensorSnapshot:
-    """One timestep's worth of building state, handed to the agent."""
-    sim_time_hours: float
-    zone_temps: dict          # {zone_name: deg C}
-    zone_pmv: dict             # {zone_name: PMV index}
-    outdoor_temp: float        # deg C
-    facility_electricity_w: float
-    warnings: list = field(default_factory=list)
-
-
-@dataclass
-class ControlAction:
-    """One decision from the agent, applied on the next timestep."""
-    heating_setpoint_c: Optional[float] = None
-    cooling_setpoint_c: Optional[float] = None
-    note: str = ""
+# Shared dataclasses live in utils/schemas.py so Module 2 (the agent) can
+# import them without needing pyenergyplus installed.
+import sys
+import os
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
+from src.utils.schemas import SensorSnapshot, ControlAction  # noqa: E402
 
 
 class EnergyPlusWrapper:

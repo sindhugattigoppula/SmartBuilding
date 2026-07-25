@@ -35,14 +35,17 @@ import threading
 import time
 from typing import Optional
 
-from pyenergyplus.api import EnergyPlusAPI
-
-# Shared dataclasses live in utils/schemas.py so Module 2 (the agent) can
-# import them without needing pyenergyplus installed.
 import sys
 import os
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
-from src.utils.schemas import SensorSnapshot, ControlAction  # noqa: E402
+
+# Add EnergyPlus installation so Python can find pyenergyplus
+sys.path.insert(0, r"C:\EnergyPlusV26-1-0")
+
+# Add project root so `src` imports work
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+
+from pyenergyplus.api import EnergyPlusAPI
+from src.utils.schemas import SensorSnapshot, ControlAction
 
 
 class EnergyPlusWrapper:

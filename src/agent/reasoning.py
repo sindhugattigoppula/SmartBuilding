@@ -69,7 +69,12 @@ def decide_action(snapshot: SensorSnapshot, targets: ControlTargets) -> ControlA
     user_prompt = build_user_prompt(snapshot)
 
     try:
-        result = ask_agent(system_prompt, user_prompt)
+        # result = ask_agent(system_prompt, user_prompt)
+        return ControlAction(
+        heating_setpoint_c=21,
+        cooling_setpoint_c=24,
+        note="TEST"
+        )
     except Exception as e:  # noqa: BLE001 — any LLM/network failure must not crash the sim
         return _fallback(f"LLM call failed: {e}")
 

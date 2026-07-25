@@ -11,8 +11,8 @@ from src.utils.schemas import ControlTargets
 
 @dataclass
 class RunConfig:
-    idf_path: str = "models/baseline.idf"
-    epw_path: str = "models/weather/USA_IL_Chicago-OHare.Intl.AP.725300_TMY3.epw"
+    idf_path: str = "models/modified/SmallOffice_CentralDOAS.idf"
+    epw_path: str = "models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw"
     zone_names: tuple = ("CORE_ZN",)
 
     baseline_out_dir: str = "data/baseline_run"
@@ -20,7 +20,7 @@ class RunConfig:
     baseline_log_csv: str = "data/baseline_run/log.csv"
     ai_log_csv: str = "data/ai_run/log.csv"
 
-    ollama_model: str = "llama3.1"
+    ollama_model: str = "qwen2.5:7b"
     control_targets: ControlTargets = None
 
     def __post_init__(self):

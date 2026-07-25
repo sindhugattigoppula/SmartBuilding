@@ -16,7 +16,7 @@ import ollama
 
 from src.agent.tools import TOOL_SCHEMAS
 
-DEFAULT_MODEL = "llama3.1"
+DEFAULT_MODEL = "qwen2.5:7b"
 
 
 def ask_agent(system_prompt: str, user_prompt: str, model: str = DEFAULT_MODEL) -> dict | None:

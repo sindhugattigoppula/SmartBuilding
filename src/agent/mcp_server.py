@@ -1,20 +1,15 @@
 """
 mcp_server.py
-Module 2d — Exposes tools.py over the Model Context Protocol.
+Exposes tools.py over the Model Context Protocol (FastMCP).
 
-This satisfies the brief's explicit requirement: "Implement an MCP Server
-or custom agentic tools." tools.py + llm_client.py above already give you
-a working custom agentic tool-calling setup (sufficient on its own).
-This file additionally wraps the same two tools as a real MCP server, so
-you can point any MCP-compatible client at your building (including
-Claude Desktop, for a live demo) — this is the more impressive version
-for the "Agentic Autonomy" scoring criterion, but it's optional if you're
-short on time; reasoning.py works without it.
-
-Run standalone to test:
-    python -m src.agent.mcp_server
-Then connect an MCP client (or MCP inspector: `npx @modelcontextprotocol/inspector`)
-to see the two tools listed and callable.
+Exposes all 7 building management agent tools:
+  - read_building_state
+  - get_energy_metrics
+  - get_weather
+  - get_previous_actions
+  - calculate_comfort
+  - update_setpoints
+  - apply_hvac_control
 """
 
 from mcp.server.fastmcp import FastMCP
@@ -24,20 +19,46 @@ mcp = FastMCP("smart-building-agent")
 
 
 @mcp.tool()
-def get_building_state() -> dict:
-    """Get the latest live sensor readings from the building."""
-    return building_tools.get_building_state()
+def read_building_state() -> dict:
+    """Get the latest live sensor telemetry from the building (temps, RH, occupancy, PMV, PPD)."""
+    return building_tools.read_building_state()
 
 
 @mcp.tool()
-def set_setpoints(heating_c: float, cooling_c: float, note: str = "") -> dict:
-    """Set new heating/cooling setpoints for the building."""
-    return building_tools.set_setpoints(heating_c, cooling_c, note)
+def get_energy_metrics() -> dict:
+    """Get current facility electrical demand, HVAC component breakdown, cost, and carbon emissions."""
+    return building_tools.get_energy_metrics()
+
+
+@mcp.tool()
+def get_weather() -> dict:
+    """Get outdoor drybulb temperature and outdoor relative humidity."""
+    return building_tools.get_weather()
+
+
+@mcp.tool()
+def get_previous_actions() -> dict:
+    """Get rolling history of recent setpoint actions and outcome evaluations."""
+    return building_tools.get_previous_actions()
+
+
+@mcp.tool()
+def calculate_comfort(zone_temp_c: float, relative_humidity_pct: float = 50.0) -> dict:
+    """Calculate ISO 7730 Fanger PMV and PPD score for proposed temperature and humidity."""
+    return building_tools.calculate_comfort(zone_temp_c, relative_humidity_pct)
+
+
+@mcp.tool()
+def update_setpoints(heating_c: float, cooling_c: float, note: str = "") -> dict:
+    """Validate setpoint adjustments against safety clamps and deadband constraints."""
+    return building_tools.update_setpoints(heating_c, cooling_c, note)
+
+
+@mcp.tool()
+def apply_hvac_control(heating_c: float, cooling_c: float, note: str = "") -> dict:
+    """Apply validated setpoint action to EnergyPlus actuators."""
+    return building_tools.apply_hvac_control(heating_c, cooling_c, note)
 
 
 if __name__ == "__main__":
-    # NOTE: bind_wrapper() must be called (by the orchestrator, once
-    # EnergyPlus is running) before these tools will return real data.
-    # Running this file alone lets you confirm the MCP server itself
-    # starts and lists tools correctly, independent of EnergyPlus.
     mcp.run()

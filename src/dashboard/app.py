@@ -116,9 +116,9 @@ def chart_header(title: str, subtitle: str = ""):
 # Sidebar controls
 # --------------------------------------------------------------------- #
 st.sidebar.markdown("### ⚙️ Controls")
-live_mode = st.sidebar.toggle("Live simulation mode", value=False,
+live_mode = st.sidebar.toggle("Live simulation mode", value=True,
                                help="Auto-refresh while a run is in progress so charts grow as new data arrives.")
-refresh_secs = st.sidebar.slider("Refresh interval (seconds)", 2, 15, 3, disabled=not live_mode)
+refresh_secs = st.sidebar.slider("Refresh interval (seconds)", 1, 10, 2, disabled=not live_mode)
 
 if live_mode:
     if HAS_AUTOREFRESH:
@@ -131,7 +131,7 @@ if live_mode:
 # --------------------------------------------------------------------- #
 title_col, badge_col = st.columns([5, 1])
 with title_col:
-    live_html = ' <span class="live-badge">● LIVE</span>' if live_mode else ""
+    live_html = ' <span class="live-badge">● LIVE BMS</span>' if live_mode else ""
     st.markdown(f'<div class="sb-title">🏢 Smart Building Agents{live_html}</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="sb-subtitle">Closed-loop AI energy optimization — baseline vs autonomous agent</div>',
@@ -146,8 +146,8 @@ ai_path = DEFAULT_CONFIG.ai_log_csv
 
 if not (os.path.exists(baseline_path) and os.path.exists(ai_path)):
     st.warning(
-        f"No run data found yet. Run these first:\n\n"
-        f"```\npython scripts/run_baseline.py\npython scripts/run_ai_loop.py\n```\n\n"
+        f"No run data found yet. Launch parallel simulations first:\n\n"
+        f"```powershell\npython scripts/run_parallel.py\n```\n\n"
         f"Expected files:\n- `{baseline_path}`\n- `{ai_path}`"
     )
     st.stop()

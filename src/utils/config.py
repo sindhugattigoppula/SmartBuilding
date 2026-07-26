@@ -22,8 +22,8 @@ class RunConfig:
     # if you want to restrict control/sensing to a subset of zones.
     zone_names: Optional[tuple] = None
 
-    baseline_out_dir: str = "data/baseline_run"
-    ai_out_dir: str = "data/ai_run"
+    baseline_out_dir: str = "data/baseline_ep_out"
+    ai_out_dir: str = "data/ai_ep_out"
     baseline_log_csv: str = "data/baseline_run/log.csv"
     ai_log_csv: str = "data/ai_run/log.csv"
 

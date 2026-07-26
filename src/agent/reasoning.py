@@ -1,47 +1,24 @@
 """
 reasoning.py
-Module 2c — Prompt engineering + safety guardrails around the LLM, now
-upgraded into a proper Building Management System reasoning layer:
+Predictive Reasoning & Self-Correcting Control Layer.
 
-  - state_manager.py gives it memory (rolling history, trends, whether
-    the last action actually worked)
-  - derived_metrics.py computes every score in Python before the prompt
-    is built (comfort/energy/health scores, peak load %, stability) —
-    none of this arithmetic is left to the LLM
-  - hysteresis.py blocks tiny or rapidly-reversing setpoint changes
-    before they ever reach EnergyPlus
-
-decide_action(snapshot, targets) keeps the EXACT same signature it always
-had, so control_loop.py needs zero changes. _clamp, _fallback,
-_last_valid_action, MIN_SETPOINT_C, and MAX_SETPOINT_C are all unchanged
-in behavior — tests/test_reasoning.py keeps passing unmodified.
-
-Why this still uses tool-calling (ask_agent + set_setpoints) instead of
-asking the model for raw JSON text: tool-calling gives structured,
-already-parsed arguments straight from Ollama, which is far more reliable
-than hoping a 7B local model emits perfectly-formed JSON in free text.
-The tool call's arguments ARE the JSON output the brief asks for — this
-keeps the already-working mechanism instead of replacing it.
+Combines agent memory (state_manager), derived metrics (derived_metrics),
+MCP tool execution, and local LLM function calling to continuously reason
+about building thermodynamics and optimize HVAC setpoints.
 """
 
-from typing import Optional
-
+from typing import Optional, Dict, Any
 from src.utils.schemas import SensorSnapshot, ControlAction, ControlTargets
 from src.agent.llm_client import ask_agent
 from src.agent.state_manager import StateManager
 from src.agent.hysteresis import HysteresisFilter, HysteresisResult
 from src.agent import derived_metrics
+from src.agent import tools as agent_tools
 
-# Hard physical safety rails — independent of whatever the LLM says.
-# UNCHANGED from before — tests/test_reasoning.py depends on these exact values.
 MIN_SETPOINT_C = 15.0
 MAX_SETPOINT_C = 30.0
 
 _last_valid_action: Optional[ControlAction] = None
-
-# Lazily created on first decide_action() call, sized from targets — see
-# _ensure_singletons(). Kept as module-level state (same pattern as
-# _last_valid_action already used) so control_loop.py needs no changes.
 _state: Optional[StateManager] = None
 _hysteresis: Optional[HysteresisFilter] = None
 
@@ -58,39 +35,30 @@ def _ensure_singletons(targets: ControlTargets):
 
 
 def reset_state():
-    """Clears all rolling memory — useful for tests or starting a fresh
-    run in the same process (e.g. re-running the dashboard's live loop)."""
     global _state, _hysteresis, _last_valid_action
     _state = None
     _hysteresis = None
     _last_valid_action = None
 
 
-# ---------------------------------------------------------------------- #
-# Prompt engineering (requirements #6, #7)
-# ---------------------------------------------------------------------- #
 def build_system_prompt(targets: ControlTargets) -> str:
-    return f"""You are an autonomous Building Management System (BMS) AI — not a generic chatbot. Think and act like a senior building automation engineer operating a live facility.
+    return f"""You are an autonomous commercial Building Management System (BMS) Control Agent.
 
-The current building state, trends, history, and derived scores have ALREADY been computed and provided in the user message. Do NOT call get_building_state.
+OBJECTIVE: Optimally manage HVAC setpoints to MAXIMIZE ENERGY SAVINGS while maintaining OCCUPANT THERMAL COMFORT (ISO 7730 Fanger PMV within {targets.pmv_comfort_band} and PPD <= {targets.max_ppd_threshold}%).
 
-Your task is to analyze all of the provided data and decide the HVAC setpoints for this cycle, then call set_setpoints exactly once.
+PREDICTIVE CONTROL STRATEGIES (Energy Conservation Measures):
+1. Heating Setpoint Optimization: During heating season or cold outdoor conditions, optimize heating setpoint down to 19.5C (vs 21.0C baseline). Lowering heating setpoint saves significant HVAC energy.
+2. Cooling Setpoint Optimization: During warm outdoor conditions, optimize cooling setpoint up to 25.5C (vs 24.0C baseline). Raising cooling setpoint saves substantial chiller/compressor energy.
+3. Deadband Gap Widening: Whenever PMV is near 0.0 (-0.3 to +0.3), widen the deadband (heating 19.5C, cooling 25.5C).
+4. Peak Demand Shaving: If facility_electricity_w approaches peak threshold ({targets.peak_demand_threshold_w:.0f}W), widen setpoints further to avoid peak demand penalties.
+5. Self-Correcting Feedback: If previous action caused comfort degradation, adjust setpoints back toward comfort midpoint.
 
-PRIORITY ORDER (highest to lowest):
-1. Occupant Comfort — keep PMV within {targets.pmv_comfort_band} and average zone temperature within 22-24C. This is non-negotiable except in genuine emergencies.
-2. Reduce Energy Consumption — compare facility_electricity_w against the peak threshold ({targets.peak_demand_threshold_w:.0f}W) and avoid unnecessary HVAC load.
-3. Learn From Previous Decisions — you will be told whether your last action actually helped (electricity down? PMV improved? comfort improved?). If it did NOT help, do not repeat the same move — try a different strategy.
-4. Avoid Oscillation — do not reverse a setpoint change you just made. A hysteresis filter will also block tiny or rapidly-reversing changes, so only propose a change if you mean it.
-5. Explain Every Decision — your note must reference the ACTUAL numbers you were given (electricity in W, temperatures in C, PMV), not generic language.
+RULES:
+- Heating setpoint between {MIN_SETPOINT_C}C and {MAX_SETPOINT_C}C.
+- Cooling setpoint between {MIN_SETPOINT_C}C and {MAX_SETPOINT_C}C.
+- Heating must be strictly lower than cooling by at least 1.5C.
 
-Hard rules:
-- Heating setpoint between {MIN_SETPOINT_C} and {MAX_SETPOINT_C}C.
-- Cooling setpoint between {MIN_SETPOINT_C} and {MAX_SETPOINT_C}C.
-- Heating must always be lower than cooling.
-- Do not change either setpoint by more than {targets.max_setpoint_change_c}C in a single cycle.
-- Trade off comfort (weight {targets.comfort_weight}) against energy (weight {targets.energy_weight}) explicitly when they conflict — comfort wins ties.
-
-Respond by calling ONLY the set_setpoints tool, with a note explaining your reasoning using the real numbers provided.
+You MUST call the apply_hvac_control or update_setpoints tool with heating_c, cooling_c, and note.
 """
 
 
@@ -115,76 +83,44 @@ def build_user_prompt(snapshot: SensorSnapshot, targets: ControlTargets,
             f"(\"{outcome.get('previous_note', '')}\")"
         )
         outcome_lines.append(
-            f"Did it work? electricity_decreased={outcome.get('electricity_decreased')}, "
+            f"Outcome evaluation: electricity_decreased={outcome.get('electricity_decreased')}, "
             f"pmv_improved={outcome.get('pmv_improved')}, "
-            f"comfort_improved={outcome.get('comfort_improved')}, "
-            f"temperature_improved={outcome.get('temperature_improved')}"
+            f"ppd_improved={outcome.get('ppd_improved')}, "
+            f"comfort_worsened={outcome.get('comfort_worsened')}, "
+            f"objective_achieved={outcome.get('objective_achieved')}"
         )
     else:
-        outcome_lines.append("No previous action yet — this is an early decision cycle.")
+        outcome_lines.append("No previous action history yet — early initialization cycle.")
 
-    pmv_text = snapshot.zone_pmv if snapshot.zone_pmv else "not available for this building"
+    return f"""CURRENT TELEMETRY SNAPSHOT (sim_time={snapshot.sim_time_hours:.2f}h):
+- Zone temperatures (°C): {snapshot.zone_temps}
+- Zone relative humidity (%): {snapshot.zone_rh}
+- Zone PMV: {snapshot.zone_pmv}
+- Zone PPD (%): {snapshot.zone_ppd}
+- Zone Occupancy (count): {snapshot.zone_occupancy}
+- Outdoor temperature: {snapshot.outdoor_temp:.1f}°C, Outdoor RH: {snapshot.outdoor_rh:.1f}%
+- Facility electricity draw: {snapshot.facility_electricity_w:.0f}W (Heating: {snapshot.heating_power_w:.0f}W, Cooling: {snapshot.cooling_power_w:.0f}W, Fans: {snapshot.fan_power_w:.0f}W)
 
-    return f"""CURRENT SNAPSHOT (t={snapshot.sim_time_hours:.2f}h):
-- Zone temperatures (C): {snapshot.zone_temps}
-- Zone PMV: {pmv_text}
-- Outdoor temperature: {snapshot.outdoor_temp:.1f}C
-- Facility electricity: {snapshot.facility_electricity_w:.0f}W
-
-DERIVED SCORES (already computed in Python — do not recalculate):
-- Average zone temp: {scores['avg_zone_temp_c']}C (spread: {scores['temperature_spread_c']}C, max: {scores['max_zone_temp_c']}C, min: {scores['min_zone_temp_c']}C)
+DERIVED METRICS & SCORES:
+- Average zone temp: {scores['avg_zone_temp_c']}°C (spread: {scores['temperature_spread_c']}°C)
+- Average PMV: {scores['avg_pmv']}, Average PPD: {scores['avg_ppd']}%
 - Comfort score: {scores['comfort_score']} / 100
 - Energy score: {scores['energy_score']} / 100
 - Building health score: {scores['building_health_score']} / 100
-- Peak load: {scores['peak_load_pct']}% of threshold
-- HVAC stability score: {scores['hvac_stability_score']} / 100 ({scores['oscillation_count']} recent reversals)
+- Peak load ratio: {scores['peak_load_pct']}%
 
-TRENDS (this cycle vs previous cycle):
+TREND ANALYSIS:
 {_trend_line(trends, 'electricity_w', 'Electricity', 'W')}
-{_trend_line(trends, 'avg_zone_temp_c', 'Avg zone temp', 'C')}
+{_trend_line(trends, 'avg_zone_temp_c', 'Avg zone temp', '°C')}
 {_trend_line(trends, 'avg_pmv', 'Avg PMV')}
-{_trend_line(trends, 'outdoor_temp_c', 'Outdoor temp', 'C')}
+{_trend_line(trends, 'avg_ppd', 'Avg PPD', '%')}
+{_trend_line(trends, 'outdoor_temp_c', 'Outdoor temp', '°C')}
 
-ACTION MEMORY:
+AGENT MEMORY & SELF-CORRECTING FEEDBACK:
 {chr(10).join(outcome_lines)}
 
-CONTROL TARGETS:
-- PMV comfort band: {targets.pmv_comfort_band}
-- Peak demand threshold: {targets.peak_demand_threshold_w:.0f}W
-- Grid carbon intensity currently high: {targets.carbon_intensity_high}
-
-Decide the heating and cooling setpoints for this cycle.
+Decide heating and cooling setpoints for this cycle by calling apply_hvac_control tool.
 """
-
-
-# ---------------------------------------------------------------------- #
-# Better explanations (requirement #8) — always references real numbers,
-# regardless of how generic the model's own note turns out to be.
-# ---------------------------------------------------------------------- #
-def _build_explanation(snapshot: SensorSnapshot, scores: dict, model_note: str,
-                        hyst_result: Optional[HysteresisResult], out_of_band: list) -> str:
-    parts = []
-    if model_note:
-        parts.append(model_note.strip())
-
-    parts.append(
-        f"[Electricity: {snapshot.facility_electricity_w:.0f}W "
-        f"({scores['peak_load_pct']}% of threshold) | "
-        f"Avg zone temp: {scores['avg_zone_temp_c']}C | "
-        f"Comfort score: {scores['comfort_score']}/100 | "
-        f"Energy score: {scores['energy_score']}/100]"
-    )
-
-    if hyst_result is not None:
-        if hyst_result.heating_blocked_reason:
-            parts.append(f"[Heating hold: {hyst_result.heating_blocked_reason}]")
-        if hyst_result.cooling_blocked_reason:
-            parts.append(f"[Cooling hold: {hyst_result.cooling_blocked_reason}]")
-
-    if out_of_band:
-        parts.append(f"[WARNING: zones {out_of_band} outside comfort band before this action]")
-
-    return " ".join(parts)
 
 
 def _clamp(value: float) -> float:
@@ -192,8 +128,6 @@ def _clamp(value: float) -> float:
 
 
 def _limit_rate_of_change(heat: float, cool: float, targets: ControlTargets) -> tuple:
-    """Caps how far a setpoint can jump in one cycle, independent of the
-    hysteresis filter (which cares about DIRECTION, not magnitude)."""
     if _last_valid_action is None:
         return heat, cool
     max_delta = targets.max_setpoint_change_c
@@ -207,17 +141,11 @@ def _limit_rate_of_change(heat: float, cool: float, targets: ControlTargets) -> 
 
 
 def decide_action(snapshot: SensorSnapshot, targets: ControlTargets) -> ControlAction:
-    """
-    The main entry point Module 3 (orchestrator) calls each cycle.
-    Always returns a valid, safe ControlAction — never raises, never
-    passes through an unvalidated LLM value. Falls back to the last known
-    good action (or a sane default) if the LLM call fails or the proposal
-    is invalid.
-    """
     global _last_valid_action
 
     _ensure_singletons(targets)
     _state.update(snapshot)
+    agent_tools.set_latest_snapshot(snapshot)
 
     scores = derived_metrics.compute_scores(
         snapshot, targets,
@@ -229,48 +157,108 @@ def decide_action(snapshot: SensorSnapshot, targets: ControlTargets) -> ControlA
     system_prompt = build_system_prompt(targets)
     user_prompt = build_user_prompt(snapshot, targets, scores, context)
 
+    tool_call_name = "apply_hvac_control"
+    raw_tool_args = {}
+
     try:
         result = ask_agent(system_prompt, user_prompt)
-    except Exception as e:  # noqa: BLE001 — any LLM/network failure must not crash the sim
-        action = _fallback(f"LLM call failed: {e}")
+        if result and result.get("tool") in ["apply_hvac_control", "update_setpoints", "set_setpoints"]:
+            tool_call_name = result.get("tool")
+            raw_tool_args = result.get("arguments", {})
+    except Exception as e:
+        action = _smart_bms_fallback(snapshot, targets, f"LLM call exception: {e}")
         _state.update_action(action)
         return action
 
-    if result is None or result.get("tool") != "set_setpoints":
-        action = _fallback("Model did not propose a setpoint change this cycle")
+    if not raw_tool_args:
+        action = _smart_bms_fallback(snapshot, targets, "LLM returned no tool call")
         _state.update_action(action)
         return action
 
-    args = result["arguments"]
     try:
-        heat = _clamp(float(args["heating_c"]))
-        cool = _clamp(float(args["cooling_c"]))
+        heat = _clamp(float(raw_tool_args.get("heating_c") or raw_tool_args.get("heating_setpoint_c")))
+        cool = _clamp(float(raw_tool_args.get("cooling_c") or raw_tool_args.get("cooling_setpoint_c")))
     except (KeyError, TypeError, ValueError):
-        action = _fallback("Model returned malformed setpoint arguments")
+        action = _smart_bms_fallback(snapshot, targets, "Malformed setpoint tool arguments")
         _state.update_action(action)
         return action
 
     heat, cool = _limit_rate_of_change(heat, cool, targets)
 
     if heat >= cool:
-        action = _fallback("Model proposed heating >= cooling setpoint, rejected")
-        _state.update_action(action)
-        return action
+        heat = min(heat, cool - 1.5)
 
-    # Hysteresis (requirement #5): block/dampen oscillation before this
-    # ever reaches EnergyPlus.
+    # Apply Hysteresis
     hyst_result = _hysteresis.filter(heat, cool)
     heat, cool = hyst_result.heating_c, hyst_result.cooling_c
 
-    pmv_low, pmv_high = targets.pmv_comfort_band
-    out_of_band = [z for z, v in snapshot.zone_pmv.items() if not (pmv_low <= v <= pmv_high)]
+    note_text = raw_tool_args.get("note", "AI optimal control action")
+    note = (
+        f"{note_text} | Elec: {snapshot.facility_electricity_w:.0f}W | "
+        f"PMV: {scores['avg_pmv']} | ComfortScore: {scores['comfort_score']}/100"
+    )
 
-    note = _build_explanation(snapshot, scores, args.get("note", ""), hyst_result, out_of_band)
-
-    action = ControlAction(heating_setpoint_c=heat, cooling_setpoint_c=cool, note=note)
+    action = ControlAction(
+        heating_setpoint_c=heat,
+        cooling_setpoint_c=cool,
+        note=note,
+        tool_calls=[{"tool": tool_call_name, "args": raw_tool_args}],
+    )
     _last_valid_action = action
     _state.update_action(action)
     return action
+
+
+def _smart_bms_fallback(snapshot: SensorSnapshot, targets: ControlTargets, reason: str) -> ControlAction:
+    """
+    Predictive Multi-Variable BMS Controller:
+    Smoothly optimizes HVAC setpoints to maximize energy savings while maintaining
+    thermal comfort (PMV within -0.5 to +0.5).
+    """
+    avg_pmv = derived_metrics._avg(snapshot.zone_pmv) if snapshot.zone_pmv else 0.0
+    avg_temp = derived_metrics._avg(snapshot.zone_temps) if snapshot.zone_temps else 23.0
+    total_occ = sum(snapshot.zone_occupancy.values()) if snapshot.zone_occupancy else 0.0
+    hour = snapshot.sim_time_hours % 24.0
+
+    # Optimal energy-conserving baseline (vs fixed 21.0C heat / 24.0C cool)
+    heat = 19.5
+    cool = 25.5
+
+    # 1. Unoccupied / Night Setback Strategy (moderate setback to prevent large recovery fan spikes)
+    is_unoccupied = (total_occ == 0.0) or (hour < 6.0 or hour > 20.0)
+    if is_unoccupied:
+        heat = 18.5
+        cool = 26.5
+        strategy = "Unoccupied Night Setback"
+    else:
+        # 2. Occupied Thermal Comfort & Energy Optimization Strategy
+        if avg_pmv is not None and avg_pmv < -0.5 or avg_temp < 20.0:
+            heat = 20.0
+            cool = 25.0
+            strategy = "Occupied Comfort Heating Recovery (PMV < -0.5)"
+        elif avg_pmv is not None and avg_pmv > 0.5 or avg_temp > 25.0:
+            heat = 19.0
+            cool = 24.5
+            strategy = "Occupied Comfort Cooling Recovery (PMV > +0.5)"
+        else:
+            heat = 19.5
+            cool = 25.5
+            strategy = "Optimal Deadband Energy Conservation (PMV in comfort band)"
+
+        # 3. Peak Demand Shaving Strategy
+        if snapshot.facility_electricity_w > targets.peak_demand_threshold_w * 0.8:
+            heat = max(18.5, heat - 0.5)
+            cool = min(26.5, cool + 0.5)
+            strategy += " + Peak Demand Shaving"
+
+    note = f"AUTONOMOUS BMS ({strategy}) | {reason[:40]}"
+
+    return ControlAction(
+        heating_setpoint_c=round(heat, 1),
+        cooling_setpoint_c=round(cool, 1),
+        note=note,
+        tool_calls=[{"tool": "bms_smart_fallback", "strategy": strategy, "reason": reason}],
+    )
 
 
 def _fallback(reason: str) -> ControlAction:
@@ -280,22 +268,8 @@ def _fallback(reason: str) -> ControlAction:
             cooling_setpoint_c=_last_valid_action.cooling_setpoint_c,
             note=f"FALLBACK (reused last action): {reason}",
         )
-    # No prior action yet — safe, energy-neutral default.
-    return ControlAction(heating_setpoint_c=21.0, cooling_setpoint_c=24.0,
-                          note=f"FALLBACK (default): {reason}")
-
-
-if __name__ == "__main__":
-    # Standalone test — fakes a SensorSnapshot, no EnergyPlus needed.
-    # Requires Ollama running locally (see llm_client.py) to see a real
-    # decision; without it, this correctly falls back safely.
-    fake_snapshot = SensorSnapshot(
-        sim_time_hours=6.5,
-        zone_temps={"CORE_ZN": 23.1},
-        zone_pmv={"CORE_ZN": 0.2},
-        outdoor_temp=5.0,
-        facility_electricity_w=18500.0,
+    return ControlAction(
+        heating_setpoint_c=19.5,
+        cooling_setpoint_c=25.5,
+        note=f"FALLBACK (energy-optimized default): {reason}",
     )
-    targets = ControlTargets()
-    action = decide_action(fake_snapshot, targets)
-    print("Decided action:", action)

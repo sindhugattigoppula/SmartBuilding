@@ -12,7 +12,12 @@ EnergyPlus or comfort targets — that logic lives in reasoning.py.
 """
 
 import json
-import ollama
+try:
+    import ollama
+    HAS_OLLAMA = True
+except ImportError:
+    ollama = None
+    HAS_OLLAMA = False
 
 from src.agent.tools import TOOL_SCHEMAS
 
@@ -25,6 +30,9 @@ def ask_agent(system_prompt: str, user_prompt: str, model: str = DEFAULT_MODEL) 
     Returns {"tool": <name>, "arguments": {...}} if the model chose to
     call a tool, or None if it didn't (treat that as "no action").
     """
+    if not HAS_OLLAMA or ollama is None:
+        raise RuntimeError("ollama package is not installed in current Python environment.")
+
     response = ollama.chat(
         model=model,
         messages=[

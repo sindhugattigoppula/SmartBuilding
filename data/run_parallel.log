@@ -1,0 +1,109 @@
+2026-07-26 14:32:13.460 | INFO     | __main__:main:24 - ============================================================
+2026-07-26 14:32:13.460 | INFO     | __main__:main:25 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 14:32:13.461 | INFO     | __main__:main:26 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 14:32:13.461 | INFO     | __main__:main:27 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 14:32:13.461 | INFO     | __main__:main:28 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 14:32:13.461 | INFO     | __main__:main:29 - ============================================================
+2026-07-26 14:32:13.461 | INFO     | src.orchestrator.parallel_controller:start:100 - Launching parallel simulation threads...
+2026-07-26 14:32:13.462 | INFO     | src.orchestrator.parallel_controller:run_baseline_task:29 - Starting parallel Baseline simulation...
+2026-07-26 14:32:13.462 | INFO     | src.orchestrator.parallel_controller:run_ai_task:62 - Starting parallel AI-controlled simulation...
+2026-07-26 14:32:13.467 | INFO     | src.energyplus.ep_wrapper:__init__:104 - Building introspection: 6 zones found (PLENUM-1, SPACE1-1, SPACE2-1, SPACE3-1, SPACE4-1, SPACE5-1). FANGER comfort model NOT detected — PMV will be skipped.
+2026-07-26 14:32:13.472 | INFO     | src.energyplus.ep_wrapper:__init__:104 - Building introspection: 6 zones found (PLENUM-1, SPACE1-1, SPACE2-1, SPACE3-1, SPACE4-1, SPACE5-1). FANGER comfort model NOT detected — PMV will be skipped.
+2026-07-26 14:32:13.712 | INFO     | src.orchestrator.control_loop:run:45 - Starting EnergyPlus...
+2026-07-26 14:32:14.120 | INFO     | src.energyplus.ep_wrapper:_init_handles:206 - All handles resolved after 1 attempt(s). Actuatable zones: 5 heating, 5 cooling.
+2026-07-26 14:32:14.120 | INFO     | src.energyplus.ep_wrapper:_init_handles:206 - All handles resolved after 1 attempt(s). Actuatable zones: 5 heating, 5 cooling.
+2026-07-26 14:32:24.642 | INFO     | src.orchestrator.parallel_controller:run_baseline_task:52 - Baseline run finished cleanly. 1344 cycles logged.
+2026-07-26 14:32:41.561 | WARNING  | __main__:main:38 - Keyboard interrupt received — stopping parallel simulations...
+2026-07-26 14:34:15.151 | INFO     | src.orchestrator.control_loop:run:72 - [t=1.12h] heat=18.5 cool=23.5 | Initial setpoints to ensure occupant comfort while minimizing energy consumption. Zone avg temp is currently below target of 22-24°C, and facility electricity draw is at zero, indicating potential for heating to be introduced without immediate cooling concerns. [Electricity: 0W (0.0% of threshold) | Avg zone temp: 21.64C | Comfort score: 54.7/100 | Energy score: 100.0/100]
+2026-07-26 14:35:49.438 | INFO     | src.orchestrator.control_loop:run:72 - [t=12.50h] heat=18.5 cool=23.5 | Maintaining initial setpoints as the average zone temperature has increased from 21.64°C to 24.04°C, but still needs to be brought down within the comfort range of 22-24°C. The facility electricity usage is low at 10500W (52.5% of peak), so there's no immediate need for further cooling despite the increasing outdoor temperature. [Electricity: 10500W (52.5% of threshold) | Avg zone temp: 24.04C | Comfort score: 65.4/100 | Energy score: 73.8/100] [Heating hold: change below hysteresis threshold] [Cooling hold: change below hysteresis threshold]
+2026-07-26 14:37:19.805 | INFO     | src.orchestrator.control_loop:run:72 - [t=13.50h] heat=19.0 cool=23.5 | Increasing the heating setpoint from 18.5°C to 19.0°C as the outdoor temperature has risen by 0.65°C and the average zone temperature is slightly above the desired range of 24.21°C. The cooling setpoint remains unchanged since there's no immediate need for additional cooling, and maintaining current setpoints will help avoid unnecessary energy consumption while keeping PMV within the comfort band. [Electricity: 11250W (56.2% of threshold) | Avg zone temp: 24.21C | Comfort score: 59.6/100 | Energy score: 71.9/100] [Cooling hold: change below hysteresis threshold]
+2026-07-26 14:38:28.932 | INFO     | src.orchestrator.control_loop:run:72 - [t=14.50h] heat=19.0 cool=23.5 | Maintaining current setpoints as the trend in electricity consumption is increasing but within acceptable limits (62.5% of peak threshold). The average zone temperature and PMV are close to comfort levels, and reversing recent changes could cause oscillation. [Electricity: 11500W (57.5% of threshold) | Avg zone temp: 24.3C | Comfort score: 56.8/100 | Energy score: 71.2/100] [Heating hold: change below hysteresis threshold] [Cooling hold: change below hysteresis threshold]
+2026-07-26 14:39:29.763 | INFO     | __main__:main:24 - ============================================================
+2026-07-26 14:39:29.764 | INFO     | __main__:main:25 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 14:39:29.765 | INFO     | __main__:main:26 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 14:39:29.766 | INFO     | __main__:main:27 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 14:39:29.767 | INFO     | __main__:main:28 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 14:39:29.768 | INFO     | __main__:main:29 - ============================================================
+2026-07-26 14:39:29.768 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 14:39:29.795 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 7476)
+2026-07-26 14:39:29.821 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 21468)
+2026-07-26 14:40:06.920 | INFO     | src.orchestrator.control_loop:run:72 - [t=15.50h] heat=19.0 cool=24.0 | Maintaining current setpoints as the electricity trend is decreasing (11500W to 11000W), and reversing recent changes could cause oscillation. The average zone temperature and PMV are close to comfort levels. [Electricity: 11000W (55.0% of threshold) | Avg zone temp: 24.35C | Comfort score: 55.2/100 | Energy score: 72.5/100] [Heating hold: change below hysteresis threshold] [Cooling adjustment: slight increase to ensure comfort within acceptable limits] [Electricity: 11000W (55.0% of threshold) | Avg zone temp: 24.35C | Comfort score: 55.2/100 | Energy score: 72.5/100] [Heating hold: change below hysteresis threshold]
+2026-07-26 14:42:29.130 | INFO     | src.orchestrator.control_loop:run:72 - [t=16.50h] heat=19.0 cool=24.5 | Maintained heating at 19.0C as the trend is stable and reversing recent changes could cause oscillation. Increased cooling to 24.5C from 24.0C to improve comfort slightly without exceeding the hysteresis threshold. [Electricity: 10000W (50.0% of threshold) | Avg zone temp: 24.37C | Comfort score: 54.2/100 | Energy score: 75.0/100] [Heating hold: change below hysteresis threshold]
+2026-07-26 14:43:42.579 | INFO     | __main__:main:24 - ============================================================
+2026-07-26 14:43:42.579 | INFO     | __main__:main:25 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 14:43:42.579 | INFO     | __main__:main:26 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 14:43:42.580 | INFO     | __main__:main:27 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 14:43:42.580 | INFO     | __main__:main:28 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 14:43:42.580 | INFO     | __main__:main:29 - ============================================================
+2026-07-26 14:43:42.580 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 14:43:42.599 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 8228)
+2026-07-26 14:43:42.611 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 22524)
+2026-07-26 15:02:11.488 | INFO     | src.orchestrator.parallel_controller:wait_until_finished:70 - Both parallel simulation processes have finished.
+2026-07-26 15:02:11.493 | INFO     | __main__:main:42 - Parallel execution complete! Launch dashboard with: streamlit run src/dashboard/app_pro.py
+2026-07-26 15:13:49.221 | INFO     | __main__:main:24 - ============================================================
+2026-07-26 15:13:49.222 | INFO     | __main__:main:25 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 15:13:49.223 | INFO     | __main__:main:26 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 15:13:49.223 | INFO     | __main__:main:27 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 15:13:49.223 | INFO     | __main__:main:28 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 15:13:49.223 | INFO     | __main__:main:29 - ============================================================
+2026-07-26 15:13:49.223 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 15:13:49.241 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 16652)
+2026-07-26 15:13:49.257 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 11664)
+2026-07-26 15:30:16.001 | INFO     | src.orchestrator.parallel_controller:wait_until_finished:70 - Both parallel simulation processes have finished.
+2026-07-26 15:30:16.023 | INFO     | __main__:main:42 - Parallel execution complete! Launch dashboard with: streamlit run src/dashboard/app_pro.py
+2026-07-26 15:37:10.041 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 15:37:10.041 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 15:37:10.041 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 15:37:10.042 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 15:37:10.042 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 15:37:10.042 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 15:37:10.042 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 15:37:10.057 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 23056)
+2026-07-26 15:37:10.075 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 888)
+2026-07-26 15:48:48.329 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 15:48:48.329 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 15:48:48.330 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 15:48:48.331 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 15:48:48.331 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 15:48:48.331 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 15:48:48.331 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 15:48:48.357 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 29416)
+2026-07-26 15:48:48.379 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 1796)
+2026-07-26 15:50:48.532 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 15:50:48.533 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 15:50:48.533 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 15:50:48.534 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 15:50:48.534 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 15:50:48.534 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 15:50:48.534 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 15:50:48.557 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 25276)
+2026-07-26 15:50:48.578 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 17340)
+2026-07-26 15:51:49.657 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 15:51:49.658 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 15:51:49.658 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 15:51:49.658 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 15:51:49.658 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 15:51:49.659 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 15:51:49.659 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 15:51:49.682 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 800)
+2026-07-26 15:51:49.705 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 25748)
+2026-07-26 15:53:42.172 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 15:53:42.173 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 15:53:42.174 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 15:53:42.175 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 15:53:42.176 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 15:53:42.176 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 15:53:42.177 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 15:53:42.201 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 21336)
+2026-07-26 15:53:42.225 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 28280)
+2026-07-26 15:53:51.231 | INFO     | src.orchestrator.parallel_controller:wait_until_finished:70 - Both parallel simulation processes have finished.
+2026-07-26 15:53:51.231 | INFO     | __main__:main:39 - Parallel execution complete! Launch dashboard with: streamlit run src/dashboard/app_pro.py
+2026-07-26 15:54:19.999 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 15:54:20.001 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 15:54:20.001 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 15:54:20.001 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 15:54:20.001 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 15:54:20.002 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 15:54:20.002 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 15:54:20.024 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 19424)
+2026-07-26 15:54:20.046 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 10148)

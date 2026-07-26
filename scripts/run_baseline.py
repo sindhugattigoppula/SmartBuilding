@@ -1,9 +1,14 @@
 """
 run_baseline.py
-The "no AI" control run — fixed setpoints, no agent involved. The
-dashboard compares this against run_ai_loop.py's output to prove
-quantitative savings, per the brief's Deliverable #3.
+Baseline run — fixed setpoints.
 """
+
+import os
+import sys
+import time
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 from src.energyplus.ep_wrapper import EnergyPlusWrapper
 from src.orchestrator.comms_bus import RunLogger
@@ -32,11 +37,14 @@ def main():
     wrapper.start()
 
     cycles = 0
-    while wrapper.is_running():
+    time.sleep(0.5)
+    while wrapper.is_running() or not wrapper.sensor_out.empty() or cycles == 0:
         snapshot = wrapper.get_snapshot(block=True, timeout=15)
         if snapshot is None:
+            if not wrapper.is_running() and wrapper.sensor_out.empty():
+                break
             continue
-        wrapper.send_action(fixed_action)  # constant setpoints every cycle
+        wrapper.send_action(fixed_action)
         run_logger.log(snapshot, fixed_action)
         cycles += 1
 

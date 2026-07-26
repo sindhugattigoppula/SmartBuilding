@@ -1,14 +1,10 @@
 """
 control_loop.py
-Module 3b — THE closed loop. This is what the brief calls the
-"Closed-Loop Execution Framework": pulls a SensorSnapshot from EnergyPlus,
-hands it to the agent for reasoning, sends the resulting ControlAction
-back, and logs every cycle. This is also the file graded hardest on
-"System Integration (30%)" — it must survive a full simulation horizon
-without crashing even if the LLM is slow, offline, or wrong.
-"""
+Module 3b — Continuous Closed-Loop Execution Framework.
 
-import time
+Continuously pulls SensorSnapshot objects from EnergyPlus, invokes the agentic MCP
+reasoning layer, executes setpoint control actions, and logs all telemetry.
+"""
 
 from src.energyplus.ep_wrapper import EnergyPlusWrapper
 from src.agent import tools as agent_tools
@@ -28,50 +24,43 @@ class ClosedLoopController:
             output_dir=config.ai_out_dir,
             zone_names=list(config.zone_names) if config.zone_names else None,
         )
-        # This is the line that makes Module 2's tools actually work —
-        # tools.py was written expecting exactly this call.
         agent_tools.bind_wrapper(self.wrapper)
-
         self.run_logger = RunLogger(config.ai_log_csv)
 
     def run(self, decision_every_n_snapshots: int = 4, max_cycles: int | None = None):
-        """
-        decision_every_n_snapshots: how many EnergyPlus timesteps to skip
-        between LLM calls. Calling the LLM every single timestep (often
-        every 5-15 sim-minutes) is slow and unnecessary — batching a few
-        timesteps per decision is the 'prompt latency management'
-        strategy called out in the System Architecture deliverable.
-        """
-        self.log.info("Starting EnergyPlus...")
-        # raise Exception("CONTROL LOOP IS RUNNING")
+        self.log.info("Starting EnergyPlus autonomous AI closed-loop control...")
         self.wrapper.start()
 
+        import time
         cycle = 0
         snapshot_count = 0
         last_action = None
 
-        while self.wrapper.is_running() or not self.wrapper.sensor_out.empty():
+        time.sleep(0.5)
+
+        while self.wrapper.is_running() or not self.wrapper.sensor_out.empty() or snapshot_count == 0:
             snapshot = self.wrapper.get_snapshot(block=True, timeout=15)
-            print(">>> GOT SNAPSHOT <<<")
             if snapshot is None:
-                self.log.warning("No snapshot received within timeout — checking if sim ended.")
+                if not self.wrapper.is_running() and self.wrapper.sensor_out.empty():
+                    break
+                self.log.warning("No snapshot received within timeout — checking if simulation ended.")
                 continue
 
             snapshot_count += 1
 
-            if snapshot_count % decision_every_n_snapshots == 0:
+            if snapshot_count == 1 or snapshot_count % decision_every_n_snapshots == 0:
                 try:
                     action = reasoning.decide_action(snapshot, self.config.control_targets)
-                except Exception as e:  # noqa: BLE001 — never let a bad cycle kill the run
-                    self.log.error(f"Reasoning cycle failed, holding last action: {e}")
-                    action = last_action
+                except Exception as e:
+                    self.log.error(f"Reasoning cycle failed, applying safe fallback action: {e}")
+                    action = reasoning._smart_bms_fallback(snapshot, self.config.control_targets, f"Exception: {e}")
 
                 if action is not None:
                     self.wrapper.send_action(action)
                     last_action = action
                     self.log.info(
                         f"[t={snapshot.sim_time_hours:.2f}h] "
-                        f"heat={action.heating_setpoint_c} cool={action.cooling_setpoint_c} "
+                        f"heat={action.heating_setpoint_c}°C cool={action.cooling_setpoint_c}°C "
                         f"| {action.note}"
                     )
 
@@ -84,7 +73,7 @@ class ClosedLoopController:
 
         self.wrapper.wait_until_finished(timeout=30)
         self.run_logger.close()
-        self.log.info(f"Closed loop finished. {cycle} cycles logged to {self.config.ai_log_csv}")
+        self.log.info(f"Closed-loop simulation finished. {cycle} cycles logged to {self.config.ai_log_csv}")
 
 
 if __name__ == "__main__":

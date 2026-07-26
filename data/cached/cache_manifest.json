@@ -1,0 +1,10 @@
+{
+  "baseline": {
+    "type": "baseline",
+    "source": "models/modified/5Zone_Transformer.idf",
+    "cached_path": "data/cached\\baseline_building.idf",
+    "timestamp": "2026-07-26T20:56:49.382494",
+    "md5": "7d0752d294ddb0a378e5732a68e4105d",
+    "description": "Original unmodified baseline building IDF"
+  }
+}

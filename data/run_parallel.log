@@ -107,3 +107,87 @@
 2026-07-26 15:54:20.002 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
 2026-07-26 15:54:20.024 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 19424)
 2026-07-26 15:54:20.046 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 10148)
+2026-07-26 16:01:36.850 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 16:01:36.851 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 16:01:36.851 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 16:01:36.851 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 16:01:36.851 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 16:01:36.851 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 16:01:36.851 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 16:01:36.865 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 3532)
+2026-07-26 16:01:36.884 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 30520)
+2026-07-26 16:28:06.598 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 16:28:06.599 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 16:28:06.599 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 16:28:06.600 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 16:28:06.601 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 16:28:06.601 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 16:28:06.602 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 16:28:06.626 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 27048)
+2026-07-26 16:28:06.651 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 29408)
+2026-07-26 16:46:19.842 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 16:46:19.842 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 16:46:19.842 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 16:46:19.843 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 16:46:19.843 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 16:46:19.844 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 16:46:19.845 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 16:46:19.847 | INFO     | __main__:main:33 - Cleaned stale log file: data/ai_run/log.csv
+2026-07-26 16:46:19.847 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 16:46:19.875 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 18044)
+2026-07-26 16:46:19.893 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 27988)
+2026-07-26 16:48:50.782 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 16:48:50.783 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 16:48:50.783 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 16:48:50.784 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 16:48:50.784 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 16:48:50.784 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 16:48:50.785 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 16:48:50.785 | INFO     | __main__:main:33 - Cleaned stale log file: data/ai_run/log.csv
+2026-07-26 16:48:50.785 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 16:48:50.805 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 12628)
+2026-07-26 16:48:50.826 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 29648)
+2026-07-26 17:17:23.179 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 17:17:23.196 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 17:17:23.209 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 17:17:23.209 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 17:17:23.210 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 17:17:23.211 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 17:17:23.224 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 17:17:23.227 | INFO     | __main__:main:33 - Cleaned stale log file: data/ai_run/log.csv
+2026-07-26 17:17:23.235 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 17:17:23.268 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 20176)
+2026-07-26 17:17:23.367 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 27072)
+2026-07-26 18:01:05.308 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 18:01:05.309 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 18:01:05.309 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 18:01:05.310 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 18:01:05.310 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 18:01:05.310 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 18:01:05.310 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 18:01:05.311 | INFO     | __main__:main:33 - Cleaned stale log file: data/ai_run/log.csv
+2026-07-26 18:01:05.311 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 18:01:05.324 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 17976)
+2026-07-26 18:01:05.337 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 4496)
+2026-07-26 18:46:42.215 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 18:46:42.215 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 18:46:42.215 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 18:46:42.215 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 18:46:42.216 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 18:46:42.216 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 18:46:42.216 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 18:46:42.217 | INFO     | __main__:main:33 - Cleaned stale log file: data/ai_run/log.csv
+2026-07-26 18:46:42.217 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 18:46:42.230 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 36964)
+2026-07-26 18:46:42.245 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 34920)
+2026-07-26 20:33:55.017 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 20:33:55.026 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 20:33:55.038 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 20:33:55.044 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 20:33:55.044 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 20:33:55.046 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 20:33:55.047 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 20:33:55.049 | WARNING  | __main__:main:35 - Could not remove stale log data/ai_run/log.csv: [WinError 32] The process cannot access the file because it is being used by another process: 'data/ai_run/log.csv'
+2026-07-26 20:33:55.057 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 20:33:55.106 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 38368)
+2026-07-26 20:33:55.172 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 37520)

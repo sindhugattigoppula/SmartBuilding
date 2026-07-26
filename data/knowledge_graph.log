@@ -1,0 +1,2 @@
+2026-07-26 20:56:49.268 | INFO     | src.agent.knowledge_graph:__init__:176 - [KG] Built knowledge graph with 6 zones, 108 triples from: 5Zone_Transformer.idf
+2026-07-26 20:56:49.386 | INFO     | src.agent.idf_cache:save_baseline:92 - [Cache] Baseline IDF cached: data/cached\baseline_building.idf (md5=7d0752d2...)

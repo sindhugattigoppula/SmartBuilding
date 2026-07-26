@@ -25,6 +25,15 @@ def main():
     log.info(f"Ollama AI Model:       {DEFAULT_CONFIG.ollama_model}")
     log.info("=" * 60)
 
+    # Clean stale log files before starting fresh run
+    for log_path in [DEFAULT_CONFIG.baseline_log_csv, DEFAULT_CONFIG.ai_log_csv]:
+        if os.path.exists(log_path):
+            try:
+                os.remove(log_path)
+                log.info(f"Cleaned stale log file: {log_path}")
+            except Exception as e:
+                log.warning(f"Could not remove stale log {log_path}: {e}")
+
     controller = ParallelSimulationController(DEFAULT_CONFIG)
     controller.start(decision_every_n_snapshots=4)
 

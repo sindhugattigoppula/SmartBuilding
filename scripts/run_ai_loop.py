@@ -15,7 +15,7 @@ from src.utils.config import DEFAULT_CONFIG
 
 def main():
     controller = ClosedLoopController(DEFAULT_CONFIG, run_name="ai_run")
-    controller.run(decision_every_n_snapshots=4)
+    controller.run(decision_every_n_snapshots=1)
 
 
 if __name__ == "__main__":

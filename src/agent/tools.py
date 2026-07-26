@@ -120,11 +120,21 @@ def update_setpoints(heating_c: float, cooling_c: float, note: str = "") -> Dict
     if heating_c >= cooling_c:
         heating_c = min(heating_c, cooling_c - 1.5)
 
+    warnings = []
+    if _latest_snapshot is not None:
+        from src.agent import derived_metrics
+        avg_pmv = derived_metrics._avg(_latest_snapshot.zone_pmv) if _latest_snapshot.zone_pmv else None
+        if avg_pmv is not None and avg_pmv < -0.5 and heating_c < 20.5:
+            warnings.append(f"WARNING: Current PMV ({avg_pmv:.2f}) indicates occupants are COLD. Heating setpoint {heating_c}°C may be too low.")
+        elif avg_pmv is not None and avg_pmv > 0.5 and cooling_c > 24.5:
+            warnings.append(f"WARNING: Current PMV ({avg_pmv:.2f}) indicates occupants are HOT. Cooling setpoint {cooling_c}°C may be too high.")
+
     return {
         "status": "validated",
         "validated_heating_c": heating_c,
         "validated_cooling_c": cooling_c,
         "note": note,
+        "warnings": warnings,
     }
 
 

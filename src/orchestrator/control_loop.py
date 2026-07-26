@@ -27,7 +27,7 @@ class ClosedLoopController:
         agent_tools.bind_wrapper(self.wrapper)
         self.run_logger = RunLogger(config.ai_log_csv)
 
-    def run(self, decision_every_n_snapshots: int = 4, max_cycles: int | None = None):
+    def run(self, decision_every_n_snapshots: int = 1, max_cycles: int | None = None):
         self.log.info("Starting EnergyPlus autonomous AI closed-loop control...")
         self.wrapper.start()
 
@@ -50,7 +50,11 @@ class ClosedLoopController:
 
             if snapshot_count == 1 or snapshot_count % decision_every_n_snapshots == 0:
                 try:
-                    action = reasoning.decide_action(snapshot, self.config.control_targets)
+                    action = reasoning.decide_action(
+                        snapshot,
+                        self.config.control_targets,
+                        idf_path=self.config.idf_path,
+                    )
                 except Exception as e:
                     self.log.error(f"Reasoning cycle failed, applying safe fallback action: {e}")
                     action = reasoning._smart_bms_fallback(snapshot, self.config.control_targets, f"Exception: {e}")

@@ -26,6 +26,7 @@ class RunConfig:
     ai_out_dir: str = "data/ai_ep_out"
     baseline_log_csv: str = "data/baseline_run/log.csv"
     ai_log_csv: str = "data/ai_run/log.csv"
+    cache_dir: str = "data/cached"  # ThermoLLM: baseline + runtime IDF cache directory
 
     ollama_model: str = "qwen2.5:7b"
     control_targets: ControlTargets = None

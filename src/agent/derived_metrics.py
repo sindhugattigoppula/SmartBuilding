@@ -35,21 +35,25 @@ def compute_scores(snapshot: SensorSnapshot, targets: ControlTargets,
 
     # Comfort score (0-100): PMV & PPD multi-variable score when available
     if has_pmv and avg_pmv is not None:
-        pmv_low, pmv_high = targets.pmv_comfort_band
-        pmv_mid = (pmv_low + pmv_high) / 2.0
-        pmv_half_width = max((pmv_high - pmv_low) / 2.0, 0.01)
-        pmv_penalty = 100.0 * abs(avg_pmv - pmv_mid) / (pmv_half_width * 3.0)
+        pmv_dist = abs(avg_pmv)
+        if pmv_dist <= 0.5:
+            # Within ASHRAE-55 comfort band: 80 to 100
+            pmv_penalty = (pmv_dist / 0.5) * 20.0
+        else:
+            # Outside comfort band: steep penalty for occupant dissatisfaction
+            excess = pmv_dist - 0.5
+            pmv_penalty = 20.0 + (excess * 60.0)
 
         ppd_val = avg_ppd if avg_ppd is not None else 10.0
-        ppd_penalty = max(0.0, (ppd_val - 5.0) * 1.5)
+        ppd_penalty = max(0.0, (ppd_val - 10.0) * 1.5)
 
-        comfort_score = round(max(0.0, 100.0 - (0.7 * pmv_penalty + 0.3 * ppd_penalty)), 1)
+        comfort_score = round(max(0.0, 100.0 - pmv_penalty - ppd_penalty), 1)
     elif avg_temp is not None:
         comfort_score = round(max(0.0, 100.0 - 100.0 * abs(avg_temp - COMFORT_TEMP_MID_C) / (COMFORT_TEMP_HALF_WIDTH_C * 3.0)), 1)
     else:
         comfort_score = 50.0
 
-    comfort_score = min(100.0, comfort_score)
+    comfort_score = min(100.0, max(0.0, comfort_score))
 
     # Energy score (0-100)
     threshold = max(targets.peak_demand_threshold_w, 1.0)
@@ -57,8 +61,13 @@ def compute_scores(snapshot: SensorSnapshot, targets: ControlTargets,
     energy_score = round(max(0.0, min(100.0, 100.0 * (1.0 - load_ratio / 2.0))), 1)
     peak_load_pct = round(100.0 * load_ratio, 1)
 
-    # Health score weighted blend
-    building_health_score = round(targets.comfort_weight * comfort_score + targets.energy_weight * energy_score, 1)
+    # Health score weighted blend: Comfort is primary constraint.
+    # If comfort is violated (< 60), health score cannot be inflated by energy savings.
+    raw_health = targets.comfort_weight * comfort_score + targets.energy_weight * energy_score
+    if comfort_score < 60.0:
+        building_health_score = round(min(raw_health, comfort_score), 1)
+    else:
+        building_health_score = round(raw_health, 1)
 
     # Trends
     temp_gradient = None

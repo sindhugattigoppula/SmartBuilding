@@ -4,7 +4,7 @@
  output file:data\ai_ep_out\eplusout.csv
  getting all vars from:data\ai_ep_out\eplusout.eso
   number variables requested for output=          13
- ReadVars Run Time=00hr 00min  0.05sec
+ ReadVars Run Time=00hr 00min  0.12sec
  ReadVarsESO program completed successfully.
  ReadVarsESO
  processing:models\modified\5Zone_Transformer.mvi
@@ -12,5 +12,5 @@
  output file:data\ai_ep_out\eplusmtr.csv
  getting all vars from:data\ai_ep_out\eplusout.mtr
   number variables requested for output=           7
- ReadVars Run Time=00hr 00min  0.05sec
+ ReadVars Run Time=00hr 00min  0.09sec
  ReadVarsESO program completed successfully.

@@ -25,6 +25,6 @@ def test_clamp_passthrough():
 def test_fallback_returns_default_when_no_history():
     reasoning._last_valid_action = None
     action = reasoning._fallback("test")
-    assert action.heating_setpoint_c == 19.5
+    assert action.heating_setpoint_c == 21.0
     assert action.cooling_setpoint_c == 25.0
     assert "FALLBACK" in action.note

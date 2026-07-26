@@ -24,9 +24,21 @@ def load_run(csv_path: str) -> pd.DataFrame:
         df = pd.read_csv(csv_path, on_bad_lines="skip", encoding="utf-8")
     except Exception:
         df = pd.read_csv(csv_path, encoding="utf-8", error_bad_lines=False)
-    if "sim_time_hours" in df.columns:
-        return df.sort_values("sim_time_hours").reset_index(drop=True)
-    return df
+    if "sim_time_hours" not in df.columns or df.empty:
+        return df
+
+    df = df.dropna(subset=["sim_time_hours"])
+    ts = df["sim_time_hours"].values
+
+    # If the file contains multiple runs (indicated by sim_time_hours dropping), keep only the LATEST run block
+    last_reset_idx = 0
+    for i in range(1, len(ts)):
+        if ts[i] < ts[i - 1] - 0.1:
+            last_reset_idx = i
+
+    latest_df = df.iloc[last_reset_idx:].copy()
+    latest_df = latest_df.drop_duplicates(subset=["sim_time_hours"], keep="last")
+    return latest_df.sort_values("sim_time_hours").reset_index(drop=True)
 
 
 def has_comfort_data(df: pd.DataFrame) -> bool:
@@ -64,6 +76,7 @@ def compute_summary(df: pd.DataFrame, pmv_band: tuple = (-0.5, 0.5)) -> dict:
         return {
             "total_kwh": 0.0,
             "peak_w": 0.0,
+            "mean_w": 0.0,
             "heating_kwh": 0.0,
             "cooling_kwh": 0.0,
             "fan_kwh": 0.0,
@@ -97,10 +110,12 @@ def compute_summary(df: pd.DataFrame, pmv_band: tuple = (-0.5, 0.5)) -> dict:
 
     total_cost = round(total_kwh * ELECTRICITY_COST_PER_KWH, 2)
     total_carbon = round(total_kwh * CARBON_INTENSITY_KG_PER_KWH, 2)
+    duration = max(0.01, round(df["sim_time_hours"].max() - df["sim_time_hours"].min(), 2))
 
     return {
         "total_kwh": round(total_kwh, 2),
         "peak_w": round(df["facility_electricity_w"].max(), 1),
+        "mean_w": round(df["facility_electricity_w"].mean(), 1),
         "heating_kwh": round(heating_kwh, 2),
         "cooling_kwh": round(cooling_kwh, 2),
         "fan_kwh": round(fan_kwh, 2),
@@ -108,7 +123,7 @@ def compute_summary(df: pd.DataFrame, pmv_band: tuple = (-0.5, 0.5)) -> dict:
         "avg_ppd": avg_ppd,
         "comfort_compliance_pct": comfort_compliance_pct,
         "comfort_available": comfort_available,
-        "duration_hours": round(df["sim_time_hours"].max() - df["sim_time_hours"].min(), 2),
+        "duration_hours": duration,
         "total_cost_usd": total_cost,
         "total_carbon_kg": total_carbon,
     }
@@ -124,7 +139,7 @@ def compare(baseline_df: pd.DataFrame, ai_df: pd.DataFrame, pmv_band: tuple = (-
         min_a_time = ai_df["sim_time_hours"].min()
         common_min_time = max(min_b_time, min_a_time)
 
-        if common_max_time > common_min_time:
+        if common_max_time > common_min_time + 0.1:
             baseline_eval = baseline_df[(baseline_df["sim_time_hours"] >= common_min_time) & (baseline_df["sim_time_hours"] <= common_max_time)]
             ai_eval = ai_df[(ai_df["sim_time_hours"] >= common_min_time) & (ai_df["sim_time_hours"] <= common_max_time)]
         else:
@@ -137,15 +152,26 @@ def compare(baseline_df: pd.DataFrame, ai_df: pd.DataFrame, pmv_band: tuple = (-
     b = compute_summary(baseline_eval, pmv_band)
     a = compute_summary(ai_eval, pmv_band)
 
-    if b["total_kwh"] > 0:
-        pct_energy_reduction = 100.0 * (b["total_kwh"] - a["total_kwh"]) / b["total_kwh"]
-    else:
-        avg_w_b = baseline_eval["facility_electricity_w"].mean() if len(baseline_eval) > 0 else 0.0
-        avg_w_a = ai_eval["facility_electricity_w"].mean() if len(ai_eval) > 0 else 0.0
-        pct_energy_reduction = 100.0 * (avg_w_b - avg_w_a) / avg_w_b if avg_w_b > 0 else 0.0
+    # Derive the % energy reduction from the SAME time-integrated total_kwh
+    # figures used for kWh/cost/carbon saved below. Using a separate
+    # unweighted mean-of-instantaneous-watts here could disagree with
+    # total_kwh (e.g. show 0.0% while kWh Saved is nonzero) whenever the two
+    # runs have logged a different number of samples per hour.
+    kwh_rate_b = b["total_kwh"] / b["duration_hours"] if b.get("duration_hours", 0) > 0 else 0.0
+    kwh_rate_a = a["total_kwh"] / a["duration_hours"] if a.get("duration_hours", 0) > 0 else 0.0
 
-    pct_peak_reduction = (100.0 * (b["peak_w"] - a["peak_w"]) / b["peak_w"] if b["peak_w"] > 0 else 0.0)
-    comfort_delta_pts = (round(a["comfort_compliance_pct"] - b["comfort_compliance_pct"], 1) if a["comfort_available"] and b["comfort_available"] else None)
+    if kwh_rate_b > 1e-9:
+        pct_energy_reduction = 100.0 * (kwh_rate_b - kwh_rate_a) / kwh_rate_b
+    else:
+        pct_energy_reduction = 0.0
+
+    peak_w_b = b.get("peak_w", 0.0)
+    peak_w_a = a.get("peak_w", 0.0)
+    pct_peak_reduction = (100.0 * (peak_w_b - peak_w_a) / peak_w_b if peak_w_b > 0 else 0.0)
+
+    b_comp = b.get("comfort_compliance_pct")
+    a_comp = a.get("comfort_compliance_pct")
+    comfort_delta_pts = (round(a_comp - b_comp, 1) if a.get("comfort_available") and b.get("comfort_available") and a_comp is not None and b_comp is not None else None)
 
     energy_saved_kwh = round(b["total_kwh"] - a["total_kwh"], 2)
     cost_saved_usd = round(b["total_cost_usd"] - a["total_cost_usd"], 2)

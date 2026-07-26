@@ -1,14 +1,11 @@
 """
 llm_client.py
-Module 2b — Talks to the local open-source LLM (via Ollama).
+Module 2b — Local LLM MCP Function Calling Interface.
 
-Install & run Ollama separately (https://ollama.com), then:
-    ollama pull llama3.1        (or mistral, qwen2.5 — any tool-calling model)
-    ollama serve                (usually starts automatically)
-
-This file has ONE job: given a prompt and the available tools, return the
-model's tool call as a plain dict. It does not know anything about
-EnergyPlus or comfort targets — that logic lives in reasoning.py.
+Executes multi-turn tool execution calls with the local Ollama LLM instance.
+If the LLM calls an inspection tool (e.g. read_building_state, get_energy_metrics),
+the tool is executed locally and the result is fed back into the conversation
+until a setpoint control tool (apply_hvac_control) is returned.
 """
 
 import json
@@ -20,67 +17,80 @@ except ImportError:
     HAS_OLLAMA = False
 
 from src.agent.tools import TOOL_SCHEMAS
+from src.agent import tools as agent_tools
 
 DEFAULT_MODEL = "qwen2.5:7b"
 
 
 def ask_agent(system_prompt: str, user_prompt: str, model: str = DEFAULT_MODEL) -> dict | None:
     """
-    Sends a prompt to the local LLM with tool definitions attached.
-    Returns {"tool": <name>, "arguments": {...}} if the model chose to
-    call a tool, or None if it didn't (treat that as "no action").
+    Sends a prompt to the local LLM with MCP tool definitions attached.
+    Executes inspection tools in a multi-turn loop until a setpoint decision is made.
     """
     if not HAS_OLLAMA or ollama is None:
         raise RuntimeError("ollama package is not installed in current Python environment.")
 
-    response = ollama.chat(
-        model=model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        tools=TOOL_SCHEMAS,
-    )
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
 
-    print("\n================== RAW RESPONSE ==================")
-    print(response)
-    print("==================================================\n")
-
-    message = response.get("message", {})
-    tool_calls = message.get("tool_calls") or []
-
-    if not tool_calls:
-        return None
-
-    # Only the first tool call is used per reasoning cycle — keeps the
-    # loop simple and auditable (one decision per timestep window).
-    call = tool_calls[0]
-    fn = call.get("function", {})
-    name = fn.get("name")
-    raw_args = fn.get("arguments")
-
-    # Ollama sometimes returns arguments as a dict already, sometimes as
-    # a JSON string — normalize both.
-    if isinstance(raw_args, str):
+    for turn in range(5):
         try:
-            args = json.loads(raw_args)
-        except json.JSONDecodeError:
-            args = {}
-    else:
-        args = raw_args or {}
+            response = ollama.chat(
+                model=model,
+                messages=messages,
+                tools=TOOL_SCHEMAS,
+            )
+        except Exception as e:
+            print(f"Ollama chat error: {e}")
+            return None
 
-    return {"tool": name, "arguments": args}
+        message = response.get("message", {})
+        tool_calls = message.get("tool_calls") or []
+
+        if not tool_calls:
+            return None
+
+        call = tool_calls[0]
+        fn = call.get("function", {})
+        name = fn.get("name")
+        raw_args = fn.get("arguments")
+
+        if isinstance(raw_args, str):
+            try:
+                args = json.loads(raw_args)
+            except json.JSONDecodeError:
+                args = {}
+        else:
+            args = raw_args or {}
+
+        # If model outputs setpoint control tool, return immediately
+        if name in ["apply_hvac_control", "update_setpoints", "set_setpoints"]:
+            return {"tool": name, "arguments": args}
+
+        # Otherwise execute inspection tool locally and return output to model
+        tool_func = getattr(agent_tools, name, None)
+        if callable(tool_func):
+            try:
+                tool_output = tool_func(**args)
+            except Exception as e:
+                tool_output = {"status": "error", "message": str(e)}
+        else:
+            tool_output = {"status": "error", "message": f"Unknown tool {name}"}
+
+        messages.append(message)
+        messages.append({"role": "tool", "content": json.dumps(tool_output), "name": name})
+
+    return None
 
 
 if __name__ == "__main__":
-    # Standalone smoke test — no EnergyPlus, no orchestrator needed.
-    # Just confirms Ollama is running and the model can produce a tool call.
     result = ask_agent(
         system_prompt=(
             "You are a building energy control agent. You have two tools: "
-            "get_building_state and set_setpoints. When asked to check the "
-            "building, call get_building_state."
+            "read_building_state and apply_hvac_control. Call apply_hvac_control with heating_c and cooling_c."
         ),
-        user_prompt="Check the current state of the building.",
+        user_prompt="Decide optimal setpoints for the building.",
     )
     print("Model response:", result)

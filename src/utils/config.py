@@ -27,7 +27,7 @@ class RunConfig:
     baseline_log_csv: str = "data/baseline_run/log.csv"
     ai_log_csv: str = "data/ai_run/log.csv"
 
-    ollama_model: str = "qwen2.5:7b "
+    ollama_model: str = "qwen2.5:7b"
     control_targets: ControlTargets = None
 
     def __post_init__(self):

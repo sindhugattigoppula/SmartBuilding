@@ -12,6 +12,7 @@ import json
 import pandas as pd
 import numpy as np
 
+CARBON_INTENSITY_KG_PER_KWH = 0.417
 
 def load_run(csv_path: str) -> pd.DataFrame:
     df = pd.read_csv(csv_path)
@@ -90,7 +91,8 @@ def compute_summary(df: pd.DataFrame, pmv_band: tuple = (-0.5, 0.5)) -> dict:
     }
 
 
-def compare(baseline_df: pd.DataFrame, ai_df: pd.DataFrame, pmv_band: tuple = (-0.5, 0.5)) -> dict:
+def compare(baseline_df: pd.DataFrame, ai_df: pd.DataFrame, pmv_band: tuple = (-0.5, 0.5),
+            carbon_intensity_kg_per_kwh: float = CARBON_INTENSITY_KG_PER_KWH) -> dict:
     b = compute_summary(baseline_df, pmv_band)
     a = compute_summary(ai_df, pmv_band)
 
@@ -107,12 +109,19 @@ def compare(baseline_df: pd.DataFrame, ai_df: pd.DataFrame, pmv_band: tuple = (-
         if a["comfort_available"] and b["comfort_available"] else None
     )
 
+    energy_saved_kwh = round(b["total_kwh"] - a["total_kwh"], 2)
+    carbon_reduction_kg = round(energy_saved_kwh * carbon_intensity_kg_per_kwh, 2)
+    runtime_difference_hours = round(a["duration_hours"] - b["duration_hours"], 2)
+
     return {
         "baseline": b,
         "ai": a,
         "pct_energy_reduction": round(pct_energy_reduction, 1),
         "pct_peak_reduction": round(pct_peak_reduction, 1),
         "comfort_delta_pts": comfort_delta_pts,
+        "energy_saved_kwh": energy_saved_kwh,
+        "carbon_reduction_kg": carbon_reduction_kg,
+        "runtime_difference_hours": runtime_difference_hours,
     }
 
 

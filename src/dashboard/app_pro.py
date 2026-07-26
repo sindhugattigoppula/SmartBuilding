@@ -248,8 +248,8 @@ pmv_violation_ai = _pmv_violation_rate(ai_df, pmv_band)
 pmv_violation_baseline = _pmv_violation_rate(baseline_df, pmv_band)
 pmv_delta = round(pmv_violation_baseline - pmv_violation_ai, 1)  # positive = AI better
 
-# IDF cache info
-cache_dir = DEFAULT_CONFIG.cache_dir
+# IDF cache info — use getattr so a stale __pycache__ never raises AttributeError
+cache_dir = getattr(DEFAULT_CONFIG, "cache_dir", "data/cached")
 cache_count = 0
 baseline_cached = False
 try:

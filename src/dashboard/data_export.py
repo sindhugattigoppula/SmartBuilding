@@ -23,14 +23,33 @@ def load_run(csv_path: str) -> pd.DataFrame:
     try:
         df = pd.read_csv(csv_path, on_bad_lines="skip", encoding="utf-8")
     except Exception:
-        df = pd.read_csv(csv_path, encoding="utf-8", error_bad_lines=False)
+        df = pd.read_csv(csv_path, encoding="utf-8")
+
     if "sim_time_hours" not in df.columns or df.empty:
         return df
 
+    # ── Coerce ALL columns to numeric ──────────────────────────────────────
+    # The CSV can contain repeated header rows, "N/A" strings, or other
+    # non-numeric text that makes pandas read columns as object dtype.
+    # Leaving them as object causes "str - float" TypeErrors in every
+    # downstream arithmetic operation (trapezoid integrals, .max(), diff, …).
+    # `errors='coerce'` silently converts un-parseable values to NaN so they
+    # are safely excluded by subsequent dropna / fillna calls.
+    for col in df.columns:
+        if col not in ("action_note", "zone_temps_json", "zone_rh_json",
+                       "zone_pmv_json", "zone_ppd_json", "zone_occupancy_json"):
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    # ───────────────────────────────────────────────────────────────────────
+
+    # Drop rows where sim_time_hours is missing or non-numeric
     df = df.dropna(subset=["sim_time_hours"])
+    if df.empty:
+        return df
+
     ts = df["sim_time_hours"].values
 
-    # If the file contains multiple runs (indicated by sim_time_hours dropping), keep only the LATEST run block
+    # If the file contains multiple runs (sim_time_hours drops back to 0),
+    # keep only the LATEST run block.
     last_reset_idx = 0
     for i in range(1, len(ts)):
         if ts[i] < ts[i - 1] - 0.1:

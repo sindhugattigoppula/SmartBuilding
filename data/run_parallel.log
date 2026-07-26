@@ -191,3 +191,31 @@
 2026-07-26 20:33:55.057 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
 2026-07-26 20:33:55.106 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 38368)
 2026-07-26 20:33:55.172 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 37520)
+2026-07-26 20:59:48.766 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 20:59:48.767 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 20:59:48.769 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 20:59:48.770 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 20:59:48.770 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 20:59:48.770 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 20:59:48.772 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 20:59:48.773 | WARNING  | __main__:main:35 - Could not remove stale log data/ai_run/log.csv: [WinError 32] The process cannot access the file because it is being used by another process: 'data/ai_run/log.csv'
+2026-07-26 20:59:48.774 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 20:59:48.800 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 38868)
+2026-07-26 20:59:48.824 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 39416)
+2026-07-26 21:14:19.366 | WARNING  | __main__:main:44 - Keyboard interrupt received — stopping parallel simulations...
+2026-07-26 21:14:19.389 | INFO     | src.orchestrator.parallel_controller:wait_until_finished:70 - Both parallel simulation processes have finished.
+2026-07-26 21:14:19.390 | INFO     | __main__:main:48 - Parallel execution complete! Launch dashboard with: streamlit run src/dashboard/app_pro.py
+2026-07-26 21:24:36.522 | INFO     | __main__:main:21 - ============================================================
+2026-07-26 21:24:36.536 | INFO     | __main__:main:22 - HONEYWELL SMART BUILDING AGENTS — PARALLEL SIMULATION RUNNER
+2026-07-26 21:24:36.538 | INFO     | __main__:main:23 - Building Model (IDF): models/modified/5Zone_Transformer.idf
+2026-07-26 21:24:36.546 | INFO     | __main__:main:24 - Weather File (EPW):   models/weather/USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw
+2026-07-26 21:24:36.549 | INFO     | __main__:main:25 - Ollama AI Model:       qwen2.5:7b
+2026-07-26 21:24:36.551 | INFO     | __main__:main:26 - ============================================================
+2026-07-26 21:24:36.559 | INFO     | __main__:main:33 - Cleaned stale log file: data/baseline_run/log.csv
+2026-07-26 21:24:36.561 | WARNING  | __main__:main:35 - Could not remove stale log data/ai_run/log.csv: [WinError 32] The process cannot access the file because it is being used by another process: 'data/ai_run/log.csv'
+2026-07-26 21:24:36.563 | INFO     | src.orchestrator.parallel_controller:start:32 - Launching parallel simulation processes (Baseline + AI Loop)...
+2026-07-26 21:24:36.642 | INFO     | src.orchestrator.parallel_controller:start:42 - Baseline process started (PID: 4264)
+2026-07-26 21:24:36.671 | INFO     | src.orchestrator.parallel_controller:start:48 - AI-controlled process started (PID: 35180)
+2026-07-26 22:44:15.499 | WARNING  | __main__:main:44 - Keyboard interrupt received — stopping parallel simulations...
+2026-07-26 22:44:15.572 | INFO     | src.orchestrator.parallel_controller:wait_until_finished:70 - Both parallel simulation processes have finished.
+2026-07-26 22:44:15.575 | INFO     | __main__:main:48 - Parallel execution complete! Launch dashboard with: streamlit run src/dashboard/app_pro.py

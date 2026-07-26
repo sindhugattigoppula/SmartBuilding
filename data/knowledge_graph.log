@@ -1,2 +1,36 @@
 2026-07-26 20:56:49.268 | INFO     | src.agent.knowledge_graph:__init__:176 - [KG] Built knowledge graph with 6 zones, 108 triples from: 5Zone_Transformer.idf
 2026-07-26 20:56:49.386 | INFO     | src.agent.idf_cache:save_baseline:92 - [Cache] Baseline IDF cached: data/cached\baseline_building.idf (md5=7d0752d2...)
+2026-07-26 20:59:57.177 | INFO     | src.energyplus.ep_wrapper:__init__:50 - Building introspection: 6 zones found (PLENUM-1, SPACE1-1, SPACE2-1, SPACE3-1, SPACE4-1, SPACE5-1). FANGER comfort model NOT detected — will use ISO 7730 fallback.
+2026-07-26 20:59:57.725 | INFO     | src.orchestrator.control_loop:run:31 - Starting EnergyPlus autonomous AI closed-loop control...
+2026-07-26 20:59:58.952 | INFO     | src.energyplus.ep_wrapper:_init_handles:154 - All primary handles resolved after 1 attempt(s). Actuatable zones: 5 heating, 5 cooling.
+2026-07-26 20:59:58.957 | INFO     | src.agent.reasoning:_ensure_thermo_singletons:78 - [ThermoLLM] Building Spatial Knowledge Graph from IDF (one-time startup)...
+2026-07-26 20:59:58.991 | INFO     | src.agent.knowledge_graph:__init__:176 - [KG] Built knowledge graph with 6 zones, 108 triples from: 5Zone_Transformer.idf
+2026-07-26 20:59:58.993 | INFO     | src.agent.reasoning:_ensure_thermo_singletons:80 - [ThermoLLM] KG ready: 6 zones, 108 triples.
+2026-07-26 20:59:59.042 | DEBUG    | src.agent.idf_cache:_load_manifest:168 - [Cache] Loaded manifest with 1 entries.
+2026-07-26 20:59:59.043 | DEBUG    | src.agent.idf_cache:save_baseline:75 - [Cache] Baseline already cached at data/cached\baseline_building.idf
+2026-07-26 20:59:59.045 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 0: Warm-up phase (10 steps remaining).
+2026-07-26 21:13:11.043 | INFO     | src.orchestrator.control_loop:run:65 - [t=0.33h] heat=23.0°C cool=24.5°C | [PHYSICS OVERRIDE] Adjusted deadband gap: heat=23.0°C, cool=24.5°C | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 0/10]) | ThermoLLM spatial-semantic decision | Score=91.6
+2026-07-26 21:13:11.118 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 1: Warm-up phase (9 steps remaining).
+2026-07-26 21:24:46.616 | INFO     | src.energyplus.ep_wrapper:__init__:50 - Building introspection: 6 zones found (PLENUM-1, SPACE1-1, SPACE2-1, SPACE3-1, SPACE4-1, SPACE5-1). FANGER comfort model NOT detected — will use ISO 7730 fallback.
+2026-07-26 21:24:47.216 | INFO     | src.orchestrator.control_loop:run:31 - Starting EnergyPlus autonomous AI closed-loop control...
+2026-07-26 21:24:48.283 | INFO     | src.energyplus.ep_wrapper:_init_handles:154 - All primary handles resolved after 1 attempt(s). Actuatable zones: 5 heating, 5 cooling.
+2026-07-26 21:24:48.284 | INFO     | src.agent.reasoning:_ensure_thermo_singletons:78 - [ThermoLLM] Building Spatial Knowledge Graph from IDF (one-time startup)...
+2026-07-26 21:24:48.321 | INFO     | src.agent.knowledge_graph:__init__:176 - [KG] Built knowledge graph with 6 zones, 108 triples from: 5Zone_Transformer.idf
+2026-07-26 21:24:48.325 | INFO     | src.agent.reasoning:_ensure_thermo_singletons:80 - [ThermoLLM] KG ready: 6 zones, 108 triples.
+2026-07-26 21:24:48.331 | DEBUG    | src.agent.idf_cache:_load_manifest:168 - [Cache] Loaded manifest with 1 entries.
+2026-07-26 21:24:48.333 | DEBUG    | src.agent.idf_cache:save_baseline:75 - [Cache] Baseline already cached at data/cached\baseline_building.idf
+2026-07-26 21:24:48.335 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 0: Warm-up phase (10 steps remaining).
+2026-07-26 21:36:37.512 | INFO     | src.orchestrator.control_loop:run:65 - [t=0.33h] heat=23.0°C cool=24.5°C | [PHYSICS OVERRIDE] Adjusted deadband gap: heat=23.0°C, cool=24.5°C | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 0/10]) | Increase heating to address cold discomfort and maintain energy efficiency. | Score=91.6
+2026-07-26 21:36:37.625 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 1: Warm-up phase (9 steps remaining).
+2026-07-26 21:44:54.885 | INFO     | src.orchestrator.control_loop:run:65 - [t=143.25h] heat=23.0°C cool=24.5°C | [PHYSICS OVERRIDE] Adjusted deadband gap: heat=23.0°C, cool=24.5°C | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 1/10]) | ThermoLLM spatial-semantic decision | Score=-18.3
+2026-07-26 21:44:54.897 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 2: Warm-up phase (8 steps remaining).
+2026-07-26 21:55:34.127 | INFO     | src.orchestrator.control_loop:run:65 - [t=143.50h] heat=22.2°C cool=23.7°C | [COMFORT OVERRIDE] Proposed action rejected because comfort is in VIOLATION. Forced recovery setpoints: heat=22.2°C, cool=23.7°C (COMFORT RECOVERY (COLD PMV=-0.82, gap=0.52): Raising heating setpoint to 22.2°C) | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 2/10]) | ThermoLLM spatial-semantic decision | Score=-30.99
+2026-07-26 21:55:34.140 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 3: Warm-up phase (7 steps remaining).
+2026-07-26 22:08:17.231 | INFO     | src.orchestrator.control_loop:run:65 - [t=143.75h] heat=22.2°C cool=23.7°C | [PHYSICS OVERRIDE] Adjusted deadband gap: heat=22.2°C, cool=23.7°C | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 3/10]) | ThermoLLM spatial-semantic decision | Score=-44.63
+2026-07-26 22:08:17.267 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 4: Warm-up phase (6 steps remaining).
+2026-07-26 22:23:43.706 | INFO     | src.orchestrator.control_loop:run:65 - [t=144.00h] heat=22.7°C cool=24.2°C | [PHYSICS OVERRIDE] Adjusted deadband gap: heat=22.7°C, cool=24.2°C | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 4/10]) | Adjust heating setpoint for improved thermal comfort in cold zones (PMV < -0.5). | Score=-58.68
+2026-07-26 22:23:43.762 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 5: Warm-up phase (5 steps remaining).
+2026-07-26 22:32:57.295 | INFO     | src.orchestrator.control_loop:run:65 - [t=0.25h] heat=22.7°C cool=24.2°C | [PHYSICS OVERRIDE] Adjusted deadband gap: heat=22.7°C, cool=24.2°C | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 5/10]) | ThermoLLM spatial-semantic decision | Score=-71.87
+2026-07-26 22:32:57.360 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 6: Warm-up phase (4 steps remaining).
+2026-07-26 22:42:18.995 | INFO     | src.orchestrator.control_loop:run:65 - [t=0.50h] heat=22.5°C cool=24.0°C | [PHYSICS OVERRIDE] Adjusted deadband gap: heat=22.5°C, cool=24.0°C | [HYSTERESIS OVERRIDE] Bypassed reversal lock for emergency comfort recovery | BMS (ThermoLLM [Warmup step 6/10]) | Increased heating and decreased cooling to bring PMV closer to neutral comfort band and reduce PPD. | Score=-84.71
+2026-07-26 22:42:19.009 | DEBUG    | src.agent.reasoning:decide_action:396 - [ThermoLLM] Step 7: Warm-up phase (3 steps remaining).

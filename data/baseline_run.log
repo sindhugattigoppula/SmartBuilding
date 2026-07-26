@@ -84,3 +84,11 @@
 2026-07-26 20:33:57.589 | INFO     | __main__:main:74 - Starting baseline (fixed-schedule, non-adaptive) EnergyPlus run...
 2026-07-26 20:33:59.247 | INFO     | src.energyplus.ep_wrapper:_init_handles:154 - All primary handles resolved after 1 attempt(s). Actuatable zones: 5 heating, 5 cooling.
 2026-07-26 20:34:16.794 | INFO     | __main__:main:92 - Baseline run finished. 1344 cycles logged to data/baseline_run/log.csv
+2026-07-26 20:59:49.899 | INFO     | src.energyplus.ep_wrapper:__init__:50 - Building introspection: 6 zones found (PLENUM-1, SPACE1-1, SPACE2-1, SPACE3-1, SPACE4-1, SPACE5-1). FANGER comfort model NOT detected — will use ISO 7730 fallback.
+2026-07-26 20:59:50.898 | INFO     | __main__:main:74 - Starting baseline (fixed-schedule, non-adaptive) EnergyPlus run...
+2026-07-26 20:59:52.963 | INFO     | src.energyplus.ep_wrapper:_init_handles:154 - All primary handles resolved after 1 attempt(s). Actuatable zones: 5 heating, 5 cooling.
+2026-07-26 21:00:10.229 | INFO     | __main__:main:92 - Baseline run finished. 1344 cycles logged to data/baseline_run/log.csv
+2026-07-26 21:24:38.293 | INFO     | src.energyplus.ep_wrapper:__init__:50 - Building introspection: 6 zones found (PLENUM-1, SPACE1-1, SPACE2-1, SPACE3-1, SPACE4-1, SPACE5-1). FANGER comfort model NOT detected — will use ISO 7730 fallback.
+2026-07-26 21:24:39.851 | INFO     | __main__:main:74 - Starting baseline (fixed-schedule, non-adaptive) EnergyPlus run...
+2026-07-26 21:24:41.676 | INFO     | src.energyplus.ep_wrapper:_init_handles:154 - All primary handles resolved after 1 attempt(s). Actuatable zones: 5 heating, 5 cooling.
+2026-07-26 21:24:59.321 | INFO     | __main__:main:92 - Baseline run finished. 1344 cycles logged to data/baseline_run/log.csv

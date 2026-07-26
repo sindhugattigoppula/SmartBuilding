@@ -14,6 +14,24 @@ Adds on top of the original:
   - Extended savings breakdown (PMV violation rate comparison)
 """
 
+# ---------------------------------------------------------------------------
+# sys.path bootstrap — must come before any `from src.*` import.
+# Streamlit adds the script's own directory (src/dashboard/) to sys.path,
+# which means `import src` fails. We walk up until we find the directory
+# that *contains* the `src` package and inject it at position 0.
+# ---------------------------------------------------------------------------
+import sys as _sys, pathlib as _pathlib
+def _ensure_project_root_on_path():
+    _here = _pathlib.Path(__file__).resolve()
+    for _parent in [_here.parent, *_here.parents]:
+        if (_parent / "src" / "__init__.py").exists() or (_parent / "src").is_dir():
+            _root = str(_parent)
+            if _root not in _sys.path:
+                _sys.path.insert(0, _root)
+            break
+_ensure_project_root_on_path()
+# ---------------------------------------------------------------------------
+
 import os
 import re
 import json

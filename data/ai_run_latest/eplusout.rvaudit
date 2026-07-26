@@ -1,0 +1,16 @@
+ ReadVarsESO
+ processing:models\modified\5Zone_Transformer_ecoloop_patched.rvi
+ input file:data\ai_run_latest\eplusout.eso
+ output file:data\ai_run_latest\eplusout.csv
+ getting all vars from:data\ai_run_latest\eplusout.eso
+  number variables requested for output=          19
+ ReadVars Run Time=00hr 00min  0.16sec
+ ReadVarsESO program completed successfully.
+ ReadVarsESO
+ processing:models\modified\5Zone_Transformer_ecoloop_patched.mvi
+ input file:data\ai_run_latest\eplusout.mtr
+ output file:data\ai_run_latest\eplusmtr.csv
+ getting all vars from:data\ai_run_latest\eplusout.mtr
+  number variables requested for output=           7
+ ReadVars Run Time=00hr 00min  0.14sec
+ ReadVarsESO program completed successfully.

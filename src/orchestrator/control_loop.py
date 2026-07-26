@@ -26,7 +26,7 @@ class ClosedLoopController:
             idf_path=config.idf_path,
             epw_path=config.epw_path,
             output_dir=config.ai_out_dir,
-            zone_names=list(config.zone_names),
+            zone_names=list(config.zone_names) if config.zone_names else None,
         )
         # This is the line that makes Module 2's tools actually work —
         # tools.py was written expecting exactly this call.
@@ -43,14 +43,16 @@ class ClosedLoopController:
         strategy called out in the System Architecture deliverable.
         """
         self.log.info("Starting EnergyPlus...")
+        # raise Exception("CONTROL LOOP IS RUNNING")
         self.wrapper.start()
 
         cycle = 0
         snapshot_count = 0
         last_action = None
 
-        while self.wrapper.is_running():
+        while self.wrapper.is_running() or not self.wrapper.sensor_out.empty():
             snapshot = self.wrapper.get_snapshot(block=True, timeout=15)
+            print(">>> GOT SNAPSHOT <<<")
             if snapshot is None:
                 self.log.warning("No snapshot received within timeout — checking if sim ended.")
                 continue

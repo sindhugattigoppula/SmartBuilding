@@ -3,7 +3,7 @@
 # Add that folder to PYTHONPATH rather than pip-installing pyenergyplus.
 
 # LLM / agent
-ollama>=0.3.0          # local OSS LLM runner (Llama 3 / Mistral / Qwen)
+ollama>=0.3.0          # local OSS LLM runner — this project defaults to Qwen (`ollama pull qwen2.5`)
 mcp>=1.0.0              # Model Context Protocol server/client SDK
 pydantic>=2.7
 
@@ -11,6 +11,7 @@ pydantic>=2.7
 pandas>=2.2
 plotly>=5.22
 streamlit>=1.37
+streamlit-autorefresh>=1.0   # powers the "Live simulation mode" toggle in the dashboard
 matplotlib>=3.9
 
 # Utilities

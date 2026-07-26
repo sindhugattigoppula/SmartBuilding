@@ -23,20 +23,25 @@ MAX_SETPOINT_C = 30.0
 _last_valid_action: ControlAction | None = None
 
 
-def build_system_prompt(targets: ControlTargets) -> str:
-    return f"""You are an autonomous building energy optimization agent.
+def build_system_prompt(targets):
+    return f"""
+You are an autonomous building energy optimization agent.
 
-Your goal: minimize energy consumption while keeping thermal comfort
-within the PMV (Predicted Mean Vote) band {targets.pmv_comfort_band}.
-Facility electrical peak demand should stay under {targets.peak_demand_threshold_w:.0f} W
-when possible. {"Grid carbon intensity is currently HIGH — prefer more conservative, energy-saving setpoints." if targets.carbon_intensity_high else "Grid carbon intensity is currently normal."}
+The current building state has ALREADY been provided in the user message.
+Do NOT call get_building_state.
 
-Process each turn:
-1. Call get_building_state to see current zone temps, PMV, outdoor temp, and electricity draw.
-2. Decide if setpoints should change to save energy without pushing PMV outside the comfort band.
-3. Call set_setpoints with your new heating_c and cooling_c values and a short note explaining why.
+Your task is to analyze the provided data and decide the HVAC setpoints.
 
-Only call one tool per turn. Setpoints must stay within {MIN_SETPOINT_C}-{MAX_SETPOINT_C} C.
+You must respond by calling ONLY the set_setpoints tool.
+
+Rules:
+- Heating setpoint between {MIN_SETPOINT_C} and {MAX_SETPOINT_C}.
+- Cooling setpoint between {MIN_SETPOINT_C} and {MAX_SETPOINT_C}.
+- Heating must always be lower than cooling.
+- Minimize energy while maintaining PMV within {targets.pmv_comfort_band}.
+- Include a short explanation in the note field.
+
+Always call set_setpoints.
 """
 
 
@@ -69,12 +74,7 @@ def decide_action(snapshot: SensorSnapshot, targets: ControlTargets) -> ControlA
     user_prompt = build_user_prompt(snapshot)
 
     try:
-        # result = ask_agent(system_prompt, user_prompt)
-        return ControlAction(
-        heating_setpoint_c=21,
-        cooling_setpoint_c=24,
-        note="TEST"
-        )
+        result = ask_agent(system_prompt, user_prompt)
     except Exception as e:  # noqa: BLE001 — any LLM/network failure must not crash the sim
         return _fallback(f"LLM call failed: {e}")
 

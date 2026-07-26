@@ -23,7 +23,7 @@ def main():
         idf_path=config.idf_path,
         epw_path=config.epw_path,
         output_dir=config.baseline_out_dir,
-        zone_names=list(config.zone_names),
+        zone_names=list(config.zone_names) if config.zone_names else None,
     )
     run_logger = RunLogger(config.baseline_log_csv)
     fixed_action = ControlAction(FIXED_HEAT_C, FIXED_COOL_C, note="baseline fixed setpoint")

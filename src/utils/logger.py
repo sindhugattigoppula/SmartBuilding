@@ -11,7 +11,7 @@ from loguru import logger as _logger
 _configured = False
 
 
-def get_logger(run_name: str = "eco-loop"):
+def get_logger(run_name: str = "smart-building"):
     global _configured
     if not _configured:
         _logger.remove()

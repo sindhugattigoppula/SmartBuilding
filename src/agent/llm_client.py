@@ -34,6 +34,10 @@ def ask_agent(system_prompt: str, user_prompt: str, model: str = DEFAULT_MODEL) 
         tools=TOOL_SCHEMAS,
     )
 
+    print("\n================== RAW RESPONSE ==================")
+    print(response)
+    print("==================================================\n")
+
     message = response.get("message", {})
     tool_calls = message.get("tool_calls") or []
 

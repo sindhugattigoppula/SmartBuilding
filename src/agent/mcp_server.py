@@ -20,7 +20,7 @@ to see the two tools listed and callable.
 from mcp.server.fastmcp import FastMCP
 from src.agent import tools as building_tools
 
-mcp = FastMCP("eco-loop-building-agent")
+mcp = FastMCP("smart-building-agent")
 
 
 @mcp.tool()

@@ -1,0 +1,9 @@
+============================================================
+Zone Temp Handles: {'PLENUM-1': 11, 'SPACE1-1': 12, 'SPACE2-1': 13, 'SPACE3-1': 14, 'SPACE4-1': 15, 'SPACE5-1': 16}
+PMV Handles: {}
+Heat Handles: {'PLENUM-1': -1, 'SPACE1-1': 420, 'SPACE2-1': 422, 'SPACE3-1': 424, 'SPACE4-1': 426, 'SPACE5-1': 428}
+Cool Handles: {'PLENUM-1': -1, 'SPACE1-1': 421, 'SPACE2-1': 423, 'SPACE3-1': 425, 'SPACE4-1': 427, 'SPACE5-1': 429}
+Outdoor Handle: 0
+Facility Handle: 1
+Pending: 0
+============================================================
